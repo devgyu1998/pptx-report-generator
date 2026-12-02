@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "render:example": "tsx scripts/render-example.ts"
+    "render:example": "tsx scripts/render-example.ts",
+    "llm:check": "tsx scripts/check-llm.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
