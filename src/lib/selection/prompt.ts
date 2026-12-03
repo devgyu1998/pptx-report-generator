@@ -18,7 +18,8 @@ export const SELECTION_INSTRUCTIONS = `당신은 보고서에 쓸 데이터를 �
 - items: 주제가 요구하는 항목을 그 묶음의 항목 name으로 적습니다.
 - scopes: 주제에 적힌 범위(지역 등)를 글로 적습니다.
 - counts: 주제에 개수가 적혀 있으면(예: "17개 시도") 그 묶음에 들어갈 줄 수를 적습니다.
-- charts: 주제가 요청한 차트를 그 차트에 쓸 묶음과 함께 적습니다.
+- charts: 주제가 요청한 차트를 그 차트에 쓸 묶음과 함께 적습니다. kind는 주제가 차트 종류를 지정했을 때만 적고, 지정하지 않았으면 null입니다.
+  - line: 선 차트 / anyBar: 방향을 말하지 않은 막대 차트 / column: 세로 막대 / bar: 가로 막대 / doughnut: 도넛·원 / dumbbell: 두 시점 비교 점 차트 / bubble: 버블
 - questions: 주제가 답을 요구하는 질문을 적습니다.
 - insightCount, slideCount: 주제에 시사점 개수, 장수(표지 포함)가 적혀 있으면 그 수, 없으면 null.
 - text에는 그 조건의 근거가 된 주제 원문 부분을 적습니다.
