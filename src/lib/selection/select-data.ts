@@ -44,9 +44,11 @@ export async function selectData(options: {
   audience: string | null;
   tables: TidyTable[];
   modelId: string;
+  /** 화면에서 중단하거나 연결이 끊기면 LLM 호출을 멈춘다 */
+  abortSignal?: AbortSignal;
   onAttempt?: (attempt: SelectionAttempt) => void;
 }): Promise<{ selection: Selection; totalChecks: TotalCheck[]; attempts: SelectionAttempt[] }> {
-  const { topic, audience, tables, modelId, onAttempt } = options;
+  const { topic, audience, tables, modelId, abortSignal, onAttempt } = options;
   const model = getLanguageModel(modelId);
   const messages: ModelMessage[] = [{ role: "user", content: buildSelectionPrompt({ topic, audience, tables }) }];
   const attempts: SelectionAttempt[] = [];
@@ -68,6 +70,7 @@ export async function selectData(options: {
         messages,
         output: Output.object({ schema: selectionSchema }),
         maxOutputTokens: MAX_OUTPUT_TOKENS,
+        abortSignal,
       });
       selection = result.output;
       usage = { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens };

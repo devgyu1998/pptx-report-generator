@@ -59,6 +59,14 @@ export function getAvailableModels(env: Env = process.env): ModelOption[] {
   return MODELS.filter((m) => hasProviderKey(m.provider, env));
 }
 
+/**
+ * 화면에서 처음 골라 둘 모델. 키가 있는 중간 가격 모델 중 첫 번째이고(Anthropic 키가 있으면 Claude Sonnet 5.5),
+ * 중간 가격 모델이 없으면 목록의 첫 번째다. 고를 모델이 없으면 null
+ */
+export function getDefaultModelId(models: readonly Pick<ModelOption, "id" | "tier">[]): string | null {
+  return (models.find((m) => m.tier === "mid") ?? models[0])?.id ?? null;
+}
+
 /** 목록에 있는 모델 ID로 AI SDK 모델을 만든다. 목록에 없거나 키가 없으면 오류를 낸다. */
 export function getLanguageModel(id: string, env: Env = process.env): LanguageModel {
   const option = MODELS.find((m) => m.id === id);
