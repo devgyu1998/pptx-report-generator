@@ -20,8 +20,8 @@ export type GenerateMeta = z.infer<typeof generateMetaSchema>;
 /** 구조 미리보기에 보여 줄 정리된 표 요약. 값은 앞 몇 줄만 보낸다 */
 export interface TablePreview {
   id: string;
-  file: string;
-  sheets: string[];
+  /** 이 표를 만든 파일·시트. 여러 파일의 시트를 합친 표면 파일마다 들어 있다 */
+  sources: { file: string; sheet: string }[];
   categoryNames: string[];
   rowCount: number;
   periods: string[];
@@ -84,8 +84,7 @@ export function toTablePreviews(tables: TidyTable[]): TablePreview[] {
     }
     return {
       id: table.id,
-      file: table.file,
-      sheets: table.sources.map((s) => s.sheet),
+      sources: table.sources,
       categoryNames: table.categoryNames,
       rowCount: table.rows.length,
       periods: table.periods,

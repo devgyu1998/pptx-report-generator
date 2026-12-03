@@ -31,15 +31,26 @@ export function StructurePreview({ tables }: { tables: TablePreview[] }) {
   );
 }
 
+// 여러 파일의 시트를 합친 표는 파일마다 한 줄로 보여 준다. 파일 순서는 읽은 순서 그대로다
+function groupByFile(sources: TablePreview["sources"]): { file: string; sheets: string[] }[] {
+  const groups = new Map<string, string[]>();
+  for (const { file, sheet } of sources) groups.set(file, [...(groups.get(file) ?? []), sheet]);
+  return [...groups].map(([file, sheets]) => ({ file, sheets }));
+}
+
 function TableSummary({ table }: { table: TablePreview }) {
   const periods = formatPeriods(table.periods);
   const units = [...new Set(table.items.map((i) => i.unit).filter((u): u is string => u !== null))];
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-        <FileSpreadsheet className="size-4 shrink-0 text-primary" />
-        <b className="break-all">{table.file}</b>
-        <span className="text-muted-foreground">· 시트 {table.sheets.join(", ")}</span>
+      <div className="space-y-1">
+        {groupByFile(table.sources).map(({ file, sheets }) => (
+          <div key={file} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <FileSpreadsheet className="size-4 shrink-0 text-primary" />
+            <b className="break-all">{file}</b>
+            <span className="text-muted-foreground">· 시트 {sheets.join(", ")}</span>
+          </div>
+        ))}
       </div>
       <div className="flex flex-wrap gap-2">
         {table.categoryNames.length > 0 && (

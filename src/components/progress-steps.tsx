@@ -114,7 +114,10 @@ function stepDetail(run: RunState, stage: PipelineStage, look: Look): string | n
 
   switch (stage) {
     case "read": {
-      const sheets = run.tables ? new Set(run.tables.flatMap((t) => t.sheets.map((s) => `${t.file}/${s}`))).size : null;
+      // 파일이 달라도 시트 이름은 같을 수 있어 파일·시트 짝으로 센다
+      const sheets = run.tables
+        ? new Set(run.tables.flatMap((t) => t.sources.map((s) => JSON.stringify([s.file, s.sheet])))).size
+        : null;
       return sheets ? `파일 ${run.fileCount}개 · 시트 ${sheets}개` : `파일 ${run.fileCount}개`;
     }
     case "structure":
