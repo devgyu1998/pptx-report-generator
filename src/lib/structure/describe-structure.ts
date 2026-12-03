@@ -40,9 +40,11 @@ export class StructureError extends Error {
 export async function describeStructure(options: {
   files: RawFile[];
   modelId: string;
+  /** 화면에서 중단하거나 연결이 끊기면 LLM 호출을 멈춘다 */
+  abortSignal?: AbortSignal;
   onAttempt?: (attempt: StructureAttempt) => void;
 }): Promise<{ structure: Structure; tables: TidyTable[]; attempts: StructureAttempt[] }> {
-  const { files, modelId, onAttempt } = options;
+  const { files, modelId, abortSignal, onAttempt } = options;
   const model = getLanguageModel(modelId);
   const messages: ModelMessage[] = [{ role: "user", content: buildStructurePrompt(files) }];
   const attempts: StructureAttempt[] = [];
@@ -63,6 +65,7 @@ export async function describeStructure(options: {
         messages,
         output: Output.object({ schema: structureSchema }),
         maxOutputTokens: MAX_OUTPUT_TOKENS,
+        abortSignal,
       });
       structure = result.output;
       usage = { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens };
@@ -98,7 +101,7 @@ export async function describeStructure(options: {
   }
 
   throw new StructureError(
-    `표 구조를 ${MAX_ATTEMPTS}번 설명받았지만 파일과 맞지 않습니다. 구조 설명을 직접 고쳐 다시 생성해 주세요.`,
+    `표 구조를 ${MAX_ATTEMPTS}번 설명받았지만 파일과 맞지 않습니다. 파일 내용을 확인해 다시 만들어 주세요.`,
     lastIssues,
     lastStructure,
     attempts,

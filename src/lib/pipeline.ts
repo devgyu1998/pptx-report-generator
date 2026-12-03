@@ -5,12 +5,13 @@ import { type FileInput, readFiles } from "@/lib/read/read-files";
 import { InputError } from "@/lib/read/types";
 import type { RenderInput } from "@/lib/render/input";
 import { renderPptx } from "@/lib/render/render-pptx";
+import type { TotalCheck } from "@/lib/selection/check-selection";
 import type { Selection } from "@/lib/selection/schema";
 import { type SelectionAttempt, selectData } from "@/lib/selection/select-data";
 import { describeStructure, type StructureAttempt } from "@/lib/structure/describe-structure";
 import type { TidyTable } from "@/lib/structure/schema";
 
-/** 처리 단계 (설계서 3장 ①~⑦). 화면 진행 표시에 쓴다 (SSE는 5단계) */
+/** 처리 단계 (설계서 3장 ①~⑦). 화면 진행 표시에 쓴다 */
 export type PipelineStage = "read" | "structure" | "selection" | "facts" | "plan" | "render";
 
 /** 진행 상황 하나. 데이터 내용은 담지 않고 단계·시도·문제 수만 담는다 (AGENTS.md 7장) */
@@ -45,9 +46,15 @@ export async function runPipeline(options: {
   modelId: string;
   /** 표지 머리말의 생성일 (ISO 날짜) */
   generatedAt: string;
+  /** 화면에서 중단하거나 연결이 끊기면 멈춘다. 멈추면 abortSignal의 이유를 그대로 던진다 */
+  abortSignal?: AbortSignal;
   onProgress?: (progress: PipelineProgress) => void;
+  /** 설계서 2장: 구조 파악이 끝나면 화면에 구조 미리보기를 보여 준다 */
+  onStructure?: (tables: TidyTable[]) => void;
+  /** 설계서 2장: 데이터 선택이 끝나면 고른 데이터와 합계 검산 결과를 보여 준다 */
+  onSelection?: (selection: Selection, totalChecks: TotalCheck[]) => void;
 }): Promise<PipelineResult> {
-  const { topic, audience, files, sources, modelId, generatedAt, onProgress } = options;
+  const { topic, audience, files, sources, modelId, generatedAt, abortSignal, onProgress, onStructure, onSelection } = options;
 
   // ① 읽기. 설계서 10장: 출처가 없으면 생성할 수 없다
   onProgress?.({ stage: "read", status: "start" });
@@ -57,31 +64,39 @@ export async function runPipeline(options: {
   onProgress?.({ stage: "read", status: "done" });
 
   // ② 구조 파악·정리
+  abortSignal?.throwIfAborted();
   onProgress?.({ stage: "structure", status: "start" });
   const { tables } = await describeStructure({
     files: raw,
     modelId,
+    abortSignal,
     onAttempt: (attempt) => onProgress?.({ stage: "structure", status: "attempt", attempt }),
   });
+  onStructure?.(tables);
   onProgress?.({ stage: "structure", status: "done" });
 
   // ③ 데이터 선택
+  abortSignal?.throwIfAborted();
   onProgress?.({ stage: "selection", status: "start" });
-  const { selection } = await selectData({
+  const { selection, totalChecks } = await selectData({
     topic,
     audience,
     tables,
     modelId,
+    abortSignal,
     onAttempt: (attempt) => onProgress?.({ stage: "selection", status: "attempt", attempt }),
   });
+  onSelection?.(selection, totalChecks);
   onProgress?.({ stage: "selection", status: "done" });
 
   // ④ 계산
+  abortSignal?.throwIfAborted();
   onProgress?.({ stage: "facts", status: "start" });
   const facts = computeFacts(selection, tables);
   onProgress?.({ stage: "facts", status: "done" });
 
   // ⑤ 구성안 생성 + ⑥ 검증
+  abortSignal?.throwIfAborted();
   onProgress?.({ stage: "plan", status: "start" });
   const { input, warnings } = await generatePlan({
     topic,
@@ -92,11 +107,13 @@ export async function runPipeline(options: {
     sources,
     generatedAt,
     modelId,
+    abortSignal,
     onAttempt: (attempt) => onProgress?.({ stage: "plan", status: "attempt", attempt }),
   });
   onProgress?.({ stage: "plan", status: "done" });
 
   // ⑦ 렌더링
+  abortSignal?.throwIfAborted();
   onProgress?.({ stage: "render", status: "start" });
   const pptx = await renderPptx(input);
   onProgress?.({ stage: "render", status: "done" });

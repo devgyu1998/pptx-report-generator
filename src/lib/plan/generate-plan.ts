@@ -62,9 +62,11 @@ export async function generatePlan(options: {
   sources: Record<string, string>;
   generatedAt: string;
   modelId: string;
+  /** 화면에서 중단하거나 연결이 끊기면 LLM 호출을 멈춘다 */
+  abortSignal?: AbortSignal;
   onAttempt?: (attempt: PlanAttempt) => void;
 }): Promise<{ draft: Draft; input: RenderInput; warnings: string[]; attempts: PlanAttempt[] }> {
-  const { topic, audience, selection, tables, facts, sources, generatedAt, modelId, onAttempt } = options;
+  const { topic, audience, selection, tables, facts, sources, generatedAt, modelId, abortSignal, onAttempt } = options;
   const model = getLanguageModel(modelId);
   const jsonText = MODELS.find((m) => m.id === modelId)?.provider === "anthropic";
   const messages: ModelMessage[] = [{ role: "user", content: buildPlanPrompt({ topic, audience, selection, tables, facts }) }];
@@ -80,7 +82,7 @@ export async function generatePlan(options: {
     let result: { input: RenderInput; warnings: string[] } | null = null;
     let usage: { inputTokens: number | undefined; outputTokens: number | undefined } = { inputTokens: undefined, outputTokens: undefined };
     try {
-      const response = await requestDraft(model, jsonText, messages);
+      const response = await requestDraft(model, jsonText, messages, abortSignal);
       usage = response.usage;
       reply = response.reply;
       raw = response.raw;
@@ -126,7 +128,7 @@ export async function generatePlan(options: {
 type Usage = { inputTokens: number | undefined; outputTokens: number | undefined };
 
 /** 구성안 응답 한 번. 형식이 틀리면 reply 없이 문제를 돌려준다 */
-async function requestDraft(model: LanguageModel, jsonText: boolean, messages: ModelMessage[]): Promise<{ reply: DraftResponse | null; raw: string | null; issues: string[]; usage: Usage }> {
+async function requestDraft(model: LanguageModel, jsonText: boolean, messages: ModelMessage[], abortSignal: AbortSignal | undefined): Promise<{ reply: DraftResponse | null; raw: string | null; issues: string[]; usage: Usage }> {
   if (!jsonText) {
     const response = await generateText({
       model,
@@ -134,10 +136,11 @@ async function requestDraft(model: LanguageModel, jsonText: boolean, messages: M
       messages,
       output: Output.object({ schema: draftResponseSchema }),
       maxOutputTokens: MAX_OUTPUT_TOKENS,
+      abortSignal,
     });
     return { reply: response.output, raw: null, issues: [], usage: { inputTokens: response.usage.inputTokens, outputTokens: response.usage.outputTokens } };
   }
-  const response = await generateText({ model, instructions: JSON_TEXT_INSTRUCTIONS, messages, maxOutputTokens: MAX_OUTPUT_TOKENS });
+  const response = await generateText({ model, instructions: JSON_TEXT_INSTRUCTIONS, messages, maxOutputTokens: MAX_OUTPUT_TOKENS, abortSignal });
   const usage = { inputTokens: response.usage.inputTokens, outputTokens: response.usage.outputTokens };
   if (response.finishReason === "length") {
     return { reply: null, raw: null, issues: ["응답이 길이 한도에서 잘렸습니다. 글을 더 짧게 써서 구성안 전체를 다시 답하세요."], usage };
