@@ -5,6 +5,12 @@ import { z } from "zod";
 // 구조 설명과 같은 이유로 선택 칸은 생략(optional) 대신 null을 쓴다.
 
 /**
+ * 주제가 지정한 차트 종류. "막대"처럼 방향을 말하지 않으면 anyBar(세로·가로 모두 통과),
+ * "세로 막대"·"가로 막대"처럼 방향을 말하면 column·bar다
+ */
+export const requestedChartKindSchema = z.enum(["line", "anyBar", "column", "bar", "doughnut", "dumbbell", "bubble"]);
+
+/**
  * 체크리스트: 주제 원문에서 뽑은 요청 조건 (설계서 5.4).
  * 데이터 선택 직후(기간·항목·개수)와 구성안 검증(차트·질문·시사점·장수)에서 같은 체크리스트를 확인한다.
  * 묶음에 걸리는 조건은 어느 묶음에 적용하는지 bundle에 묶음 id를 적는다.
@@ -18,8 +24,8 @@ export const checklistSchema = z.object({
   scopes: z.array(z.object({ bundle: z.string(), text: z.string() })),
   /** 개수: 그 묶음에 들어가야 할 줄 수 */
   counts: z.array(z.object({ bundle: z.string(), count: z.number().int().min(1), text: z.string() })),
-  /** 요청한 차트 */
-  charts: z.array(z.object({ bundle: z.string(), text: z.string() })),
+  /** 요청한 차트. kind는 주제가 종류를 지정했을 때만 적는다 (설계서 6.3) */
+  charts: z.array(z.object({ bundle: z.string(), kind: requestedChartKindSchema.nullable(), text: z.string() })),
   /** 답해야 할 질문 */
   questions: z.array(z.string()),
   /** 시사점 개수. 주제에 없으면 null */
