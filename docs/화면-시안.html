@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPTX 보고서 생성기 · 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+<!--
+  확정 시안 (구현 전 합의용). 실제 화면은 src/app에 있다.
+  색은 아래 :root 한곳에만 둔다. 화면에서는 bg-primary, text-warning 처럼 토큰 이름으로만 쓴다.
+  이 블록은 src/app/globals.css의 :root와 @theme inline 토큰과 같다.
+-->
+<style>
+:root {
+  /* 대표 색 (#2779EB) */
+  --brand: oklch(0.591 0.189 258);
+  --brand-strong: oklch(0.514 0.166 258.4);
+  --brand-soft: oklch(0.967 0.014 254.6);
+  --brand-line: oklch(0.930 0.031 257.2);
+
+  /* shadcn 토큰 (neutral 기반, 대표 색만 바꿈) */
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --primary: var(--brand);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand-strong);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.87 0 0);
+  --ring: var(--brand);
+
+  /* 상태 색 (shadcn 기본에 없는 success·warning을 같은 규칙으로 더함) */
+  --destructive: oklch(0.577 0.245 27.3);
+  --destructive-soft: oklch(0.971 0.013 17.4);
+  --success: oklch(0.627 0.194 149.2);
+  --success-soft: oklch(0.982 0.018 155.8);
+  --warning: oklch(0.555 0.163 48.9);
+  --warning-soft: oklch(0.987 0.022 95.3);
+
+  /* 시안 전용 (상태 전환 막대) */
+  --mock: oklch(0.205 0 0);
+  --mock-foreground: oklch(0.922 0 0);
+}
+</style>
+
+<style type="text/tailwindcss">
+@theme inline {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--brand-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-line: var(--brand-line);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-mock: var(--mock);
+  --color-mock-foreground: var(--mock-foreground);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+}
+/* shadcn 부품 모양 (구현 때는 src/components/ui의 부품을 쓴다) */
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium h-9 px-4 transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0; }
+  .btn-default { @apply bg-primary text-primary-foreground shadow-xs hover:bg-primary-strong; }
+  .btn-outline { @apply border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground; }
+  .btn-destructive-outline { @apply border border-destructive/40 bg-background text-destructive shadow-xs hover:bg-destructive-soft; }
+  .btn-sm { @apply h-8 px-3 gap-1.5; }
+  .btn-lg { @apply h-11 px-8 text-base; }
+  .card { @apply flex flex-col gap-6 rounded-xl border bg-card text-card-foreground py-6 shadow-sm; }
+  .card-header { @apply grid gap-1.5 px-6; }
+  .card-title { @apply font-semibold leading-none; }
+  .card-desc { @apply text-sm text-muted-foreground; }
+  .card-content { @apply px-6; }
+  .label { @apply flex items-center justify-between text-sm font-medium leading-none mb-2; }
+  .label small { @apply font-normal text-muted-foreground text-xs; }
+  .input { @apply flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30; }
+  .input[aria-invalid="true"] { @apply border-destructive ring-[3px] ring-destructive/15; }
+  .textarea { @apply flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30; }
+  .help { @apply text-xs text-muted-foreground mt-1.5; }
+  .field-error { @apply text-xs text-destructive mt-1.5; }
+  .badge { @apply inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3; }
+  .badge-default { @apply border-transparent bg-accent text-accent-foreground; }
+  .badge-secondary { @apply border-transparent bg-secondary text-secondary-foreground; }
+  .badge-outline { @apply text-foreground; }
+  .badge-success { @apply border-transparent bg-success-soft text-success; }
+  .badge-warning { @apply border-transparent bg-warning-soft text-warning; }
+  .alert { @apply relative w-full rounded-lg border px-4 py-3 text-sm grid grid-cols-[1rem_1fr] gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5; }
+  .alert-title { @apply col-start-2 font-medium; }
+  .alert-desc { @apply col-start-2 text-muted-foreground; }
+  .alert-destructive { @apply border-destructive/30 bg-destructive-soft text-destructive; }
+  .alert-warning { @apply border-warning/30 bg-warning-soft text-warning; }
+  .alert-info { @apply border-accent-line bg-accent text-accent-foreground; }
+  .table { @apply w-full caption-bottom text-sm; }
+  .table th { @apply h-10 px-3 text-left align-middle font-medium text-muted-foreground border-b bg-muted/60; }
+  .table td { @apply p-3 align-middle border-b; }
+  .table tr:last-child td { @apply border-b-0; }
+  .num { @apply text-right tabular-nums; }
+  .select-trigger { @apply flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs cursor-pointer [&_svg]:size-4 [&_svg]:text-muted-foreground; }
+  .step { @apply relative flex gap-3 py-2.5; }
+  .step:not(:last-child)::after { content: ""; @apply absolute left-[13px] top-10 -bottom-1.5 w-0.5 bg-border; }
+  .step.done:not(:last-child)::after { @apply bg-accent-line; }
+  .dot { @apply grid size-7 shrink-0 place-items-center rounded-full border bg-muted text-muted-foreground [&_svg]:size-4; }
+  .step.done .dot { @apply border-accent-line bg-accent text-primary; }
+  .step.now .dot { @apply border-primary bg-primary text-primary-foreground; }
+  .step.fail .dot { @apply border-destructive/30 bg-destructive-soft text-destructive; }
+  .step .t { @apply text-sm font-medium; }
+  .step .d { @apply text-xs text-muted-foreground mt-0.5; }
+  .step.todo .t { @apply text-muted-foreground font-normal; }
+  .step.fail .t { @apply text-destructive; }
+  .step.stopped .t { @apply text-muted-foreground; }
+  .eyebrow { @apply text-xs font-bold tracking-[0.12em] text-primary; }
+}
+[data-view] { display: none; }
+[data-view].show { display: block; }
+[data-only] { display: none; }
+/* 보일 때는 각 요소의 원래 display(btn, step 등)로 돌아간다 */
+[data-only].show { display: revert-layer; }
+</style>
+</head>
+<body>
+
+<header class="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
+  <div class="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-8">
+    <div class="flex items-center gap-2.5 font-bold">
+      <div class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><i data-lucide="presentation" class="size-4"></i></div>
+      PPTX 보고서 생성기
+    </div>
+  </div>
+</header>
+
+<!-- ───────── 입력 ───────── -->
+<main data-view="input">
+  <section class="bg-[radial-gradient(1200px_380px_at_50%_0%,var(--brand-soft)_0%,transparent_70%)] px-4 pt-16 pb-10 text-center">
+    <p class="eyebrow mb-3">REPORT GENERATOR</p>
+    <h1 class="mb-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-[42px]">주제와 데이터만 넣으면<br><span class="text-primary">편집 가능한 보고서</span>를 만듭니다</h1>
+    <p class="text-muted-foreground">차트·표·글 모두 PowerPoint와 한쇼에서 바로 고칠 수 있습니다.</p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-24 sm:px-8">
+    <div class="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">무엇을 보고서로 만들까요</div>
+          <div class="card-desc">주제에 기간·비교 대상을 적으면 그에 맞는 데이터를 고릅니다.</div>
+        </div>
+        <div class="card-content space-y-6">
+          <div>
+            <div class="label">주제 <small>52 / 1000자</small></div>
+            <textarea class="textarea">2015~2024년 한국의 1인 가구 비중은 어떻게 변했고, 2024년에는 어느 시도에서 가장 높았나요?</textarea>
+          </div>
+          <div>
+            <div class="label">대상 독자 <small>선택</small></div>
+            <input class="input" placeholder="예: 지역 생활서비스 기획자">
+          </div>
+          <div>
+            <div class="label">모델</div>
+            <button class="select-trigger"><span class="flex items-center gap-2">Claude Haiku 5.5 <span class="badge badge-secondary">낮은 가격</span></span><i data-lucide="chevron-down"></i></button>
+            <div class="help">API 키가 등록된 모델만 보입니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">데이터 파일</div>
+          <div class="card-desc">XLSX · XLS · CSV · TXT. 파일마다 출처를 적어 주세요.</div>
+        </div>
+        <div class="card-content space-y-3">
+          <div class="rounded-lg border border-dashed bg-muted/50 px-6 py-7 text-center">
+            <i data-lucide="upload" class="mx-auto size-6 text-primary"></i>
+            <div class="mt-2 text-sm font-medium">파일을 끌어 놓거나 <span class="text-primary">찾아보기</span></div>
+            <div class="help">파일 하나 10MB · 최대 5개 · 합계 20MB</div>
+          </div>
+
+          <div class="rounded-lg border p-3">
+            <div class="mb-2.5 flex items-center gap-2 text-sm">
+              <i data-lucide="file-spreadsheet" class="size-4 text-primary"></i>
+              <span class="flex-1 truncate font-medium">1인가구비율_시도별.xlsx</span>
+              <span class="text-xs text-muted-foreground">820KB</span>
+              <button class="text-muted-foreground hover:text-foreground"><i data-lucide="x" class="size-4"></i></button>
+            </div>
+            <input class="input" value="통계청, 「인구총조사」 1인가구비율(시도/시/군/구), KOSIS">
+          </div>
+
+          <div class="rounded-lg border border-destructive/40 p-3">
+            <div class="mb-2.5 flex items-center gap-2 text-sm">
+              <i data-lucide="file-text" class="size-4 text-primary"></i>
+              <span class="flex-1 truncate font-medium">가구원수별_가구.csv</span>
+              <span class="text-xs text-muted-foreground">610KB</span>
+              <button class="text-muted-foreground hover:text-foreground"><i data-lucide="x" class="size-4"></i></button>
+            </div>
+            <input class="input" aria-invalid="true" placeholder="출처 (예: 통계청, 「가계동향조사」, KOSIS)">
+            <div class="field-error">출처를 입력해야 생성할 수 있습니다.</div>
+          </div>
+
+          <div class="rounded-lg border border-destructive/40 p-3">
+            <div class="flex items-center gap-2 text-sm">
+              <i data-lucide="file-spreadsheet" class="size-4 text-primary"></i>
+              <span class="flex-1 truncate font-medium">1인가구비율_시도별.xlsx</span>
+              <span class="text-xs text-muted-foreground">790KB</span>
+              <button class="text-muted-foreground hover:text-foreground"><i data-lucide="x" class="size-4"></i></button>
+            </div>
+            <div class="field-error">같은 이름의 파일이 이미 있습니다. 파일 이름을 바꿔 다시 올려 주세요.</div>
+          </div>
+
+          <div class="help">3 / 5개 · 2.2MB / 20MB</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center gap-2">
+      <button class="btn btn-default btn-lg" disabled>보고서 만들기 <i data-lucide="arrow-right"></i></button>
+      <div class="text-xs text-destructive">출처 없는 파일 1개, 이름이 같은 파일 1개를 고쳐야 만들 수 있습니다.</div>
+    </div>
+  </section>
+</main>
+
+<!-- ───────── 진행 (중단해도 이 화면을 그대로 두고 머리말·현재 단계·버튼만 바꾼다) ───────── -->
+<main data-view="run stopped" class="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8">
+  <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p data-only="run" class="eyebrow">IN PROGRESS</p>
+      <p data-only="stopped" class="eyebrow text-muted-foreground">STOPPED</p>
+      <h1 data-only="run" class="mt-1 text-2xl font-extrabold tracking-tight">보고서를 만드는 중입니다</h1>
+      <h1 data-only="stopped" class="mt-1 text-2xl font-extrabold tracking-tight">생성을 중단했습니다</h1>
+      <p class="mt-1 text-sm text-muted-foreground">2015~2024년 한국의 1인 가구 비중은 어떻게 변했고, 2024년에는 어느 시도에서 가장 높았나요? · Claude Haiku 5.5</p>
+      <p data-only="stopped" class="mt-1 text-sm text-muted-foreground">중단 전까지 받은 결과는 아래에 남아 있습니다. 입력도 그대로 남아 있어 고친 뒤 다시 만들 수 있습니다.</p>
+    </div>
+    <button data-only="run" class="btn btn-destructive-outline"><i data-lucide="square"></i> 중단</button>
+    <button data-only="stopped" class="btn btn-default"><i data-lucide="arrow-left"></i> 입력으로 돌아가기</button>
+  </div>
+
+  <div class="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
+    <aside class="card gap-3 lg:sticky lg:top-24">
+      <div class="card-header"><div class="card-title text-sm">진행 단계</div><div data-only="run" class="card-desc text-xs">경과 1분 12초</div><div data-only="stopped" class="card-desc text-xs">1분 12초에 중단</div></div>
+      <div class="card-content">
+        <div class="step done"><div class="dot"><i data-lucide="check"></i></div><div><div class="t">파일 읽기</div><div class="d">파일 1개 · 시트 1개</div></div></div>
+        <div class="step done"><div class="dot"><i data-lucide="check"></i></div><div><div class="t">구조 파악</div><div class="d">정리된 표 1개</div></div></div>
+        <div class="step done"><div class="dot"><i data-lucide="check"></i></div><div><div class="t">데이터 선택</div><div class="d">묶음 2개</div></div></div>
+        <div class="step done"><div class="dot"><i data-lucide="check"></i></div><div><div class="t">계산</div><div class="d">fact 48개</div></div></div>
+        <div data-only="run" class="step now"><div class="dot"><i data-lucide="loader-circle" class="animate-spin"></i></div><div><div class="t">구성안 작성·검증</div><div class="d">2번째 시도 · 1번째 시도의 문제 2개를 고치는 중</div></div></div>
+        <div data-only="stopped" class="step stopped"><div class="dot"><i data-lucide="pause"></i></div><div><div class="t">구성안 작성·검증</div><div class="d">2번째 시도 중 중단됨</div></div></div>
+        <div class="step todo"><div class="dot"><i data-lucide="file-output"></i></div><div><div class="t">PPTX 만들기</div></div></div>
+      </div>
+    </aside>
+
+    <div class="space-y-6">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">구조 미리보기</div>
+          <div class="card-desc">파일을 어떻게 읽었는지 확인하세요. 틀렸으면 중단하고 입력을 고쳐 다시 만들 수 있습니다.</div>
+        </div>
+        <div class="card-content space-y-3">
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <i data-lucide="file-spreadsheet" class="size-4 text-primary"></i><b>1인가구비율_시도별.xlsx</b><span class="text-muted-foreground">· 데이터 시트 1개 → 정리된 표 2,750행</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge badge-default">분류 · 행정구역 250개</span><span class="badge badge-default">시점 · 2015~2025 (11개)</span><span class="badge badge-default">항목 · 1인가구비율</span><span class="badge badge-secondary">단위 · %</span>
+          </div>
+          <div class="overflow-hidden rounded-lg border">
+            <table class="table">
+              <thead><tr><th>행정구역</th><th>시점</th><th>항목</th><th class="num">값</th></tr></thead>
+              <tbody>
+                <tr><td>전국</td><td>2015</td><td>1인가구비율</td><td class="num">00.0</td></tr>
+                <tr><td>전국</td><td>2016</td><td>1인가구비율</td><td class="num">00.0</td></tr>
+                <tr><td>서울특별시</td><td>2015</td><td>1인가구비율</td><td class="num">00.0</td></tr>
+                <tr><td>부산광역시</td><td>2015</td><td>1인가구비율</td><td class="num">00.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="help">앞 4줄만 보여 줍니다. 값은 시안용 자리 표시입니다.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">고른 데이터</div>
+          <div class="card-desc">주제에 답하려고 고른 데이터와 고른 이유입니다.</div>
+        </div>
+        <div class="card-content space-y-3">
+          <div class="rounded-lg border p-4">
+            <div class="mb-1 flex flex-wrap items-center justify-between gap-2"><b class="text-sm">전국 1인가구비율 추이</b><span class="badge badge-default">2015~2024 · 10개 시점</span></div>
+            <p class="text-sm text-muted-foreground">주제가 기간 변화를 물어서 전국 값을 연도별로 골랐습니다.</p>
+          </div>
+          <div class="rounded-lg border p-4">
+            <div class="mb-1 flex flex-wrap items-center justify-between gap-2"><b class="text-sm">시도별 1인가구비율</b><span class="badge badge-default">2024 · 17개 시도</span></div>
+            <p class="text-sm text-muted-foreground">어디가 가장 높은지 비교하려고 2024년 시도 전체를 골랐습니다. 비교 기준: 전국</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="badge badge-success"><i data-lucide="check"></i> 기간 2015~2024</span>
+            <span class="badge badge-success"><i data-lucide="check"></i> 17개 시도 전체</span>
+            <span class="badge badge-success"><i data-lucide="check"></i> 합계 검산 통과</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ───────── 오류 ───────── -->
+<main data-view="err" class="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8">
+  <div class="mb-7">
+    <p class="eyebrow text-destructive">STOPPED</p>
+    <h1 class="mt-1 text-2xl font-extrabold tracking-tight">데이터가 부족해서 멈췄습니다</h1>
+    <p class="mt-1 text-sm text-muted-foreground">데이터 선택 단계 · 근거 있는 보고서를 만들 수 없어 생성하지 않았습니다.</p>
+  </div>
+
+  <div class="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
+    <aside class="card gap-3">
+      <div class="card-header"><div class="card-title text-sm">진행 단계</div></div>
+      <div class="card-content">
+        <div class="step done"><div class="dot"><i data-lucide="check"></i></div><div><div class="t">파일 읽기</div></div></div>
+        <div class="step done"><div class="dot"><i data-lucide="check"></i></div><div><div class="t">구조 파악</div></div></div>
+        <div class="step fail"><div class="dot"><i data-lucide="x"></i></div><div><div class="t">데이터 선택</div><div class="d">멈춤</div></div></div>
+        <div class="step todo"><div class="dot"><i data-lucide="calculator"></i></div><div><div class="t">계산</div></div></div>
+        <div class="step todo"><div class="dot"><i data-lucide="list-checks"></i></div><div><div class="t">구성안 작성·검증</div></div></div>
+        <div class="step todo"><div class="dot"><i data-lucide="file-output"></i></div><div><div class="t">PPTX 만들기</div></div></div>
+      </div>
+    </aside>
+
+    <div class="space-y-6">
+      <div class="alert alert-destructive">
+        <i data-lucide="triangle-alert"></i>
+        <div class="alert-title">부족한 것</div>
+        <div class="alert-desc">
+          <ul class="mt-1 list-disc space-y-1 pl-4">
+            <li>주제는 2015~2024년을 묻지만 파일에는 2019~2024년만 있습니다.</li>
+            <li>시도별 비교에 필요한 세종특별자치시 값이 없습니다.</li>
+          </ul>
+          <div class="mt-4"><button class="btn btn-default btn-sm"><i data-lucide="undo-2"></i> 입력 고치기</button></div>
+        </div>
+      </div>
+
+      <div class="card border-dashed bg-muted/40 shadow-none">
+        <div class="card-header">
+          <div class="card-title text-sm">다른 오류도 같은 자리에 보입니다</div>
+          <div class="card-desc">오류마다 누를 수 있는 버튼이 다릅니다. 입력은 모두 그대로 남습니다.</div>
+        </div>
+        <div class="card-content">
+          <div class="overflow-hidden rounded-lg border bg-background">
+            <table class="table">
+              <thead><tr><th>오류</th><th>보여 주는 것</th><th>버튼</th></tr></thead>
+              <tbody>
+                <tr><td>데이터 부족</td><td>부족한 기간·항목·범위</td><td>입력 고치기</td></tr>
+                <tr><td>구성안 검증 3번 실패</td><td>마지막 시도의 실패 항목</td><td>같은 입력으로 다시 만들기 · 입력 고치기</td></tr>
+                <tr><td>API 키 오류 · 시간 초과</td><td>다른 모델로 바꿔 보라는 안내</td><td>입력 고치기</td></tr>
+                <tr><td>파일 크기 · 형식 · 출처 · 같은 이름</td><td>생성 전에 입력 화면의 해당 파일 아래</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ───────── 완료 ───────── -->
+<main data-view="done" class="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-8">
+  <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="eyebrow text-success">COMPLETED</p>
+      <h1 class="mt-1 text-2xl font-extrabold tracking-tight">보고서가 준비됐습니다</h1>
+      <p class="mt-1 text-sm text-muted-foreground">2015~2024년 한국의 1인 가구 비중은 어떻게 변했고, 2024년에는 어느 시도에서 가장 높았나요? · Claude Haiku 5.5 · 2분 31초</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-outline"><i data-lucide="plus"></i> 새 보고서</button>
+      <button class="btn btn-default"><i data-lucide="download"></i> output.pptx 받기</button>
+    </div>
+  </div>
+
+  <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="card gap-1 py-5"><div class="px-5 text-sm text-muted-foreground">슬라이드</div><div class="px-5 text-3xl font-extrabold tracking-tight">6장</div></div>
+    <div class="card gap-1 py-5"><div class="px-5 text-sm text-muted-foreground">차트</div><div class="px-5 text-3xl font-extrabold tracking-tight">2개</div></div>
+    <div class="card gap-1 py-5"><div class="px-5 text-sm text-muted-foreground">구성안 시도</div><div class="px-5 text-3xl font-extrabold tracking-tight">2회</div></div>
+    <div class="card gap-1 py-5"><div class="px-5 text-sm text-muted-foreground">경고</div><div class="px-5 text-3xl font-extrabold tracking-tight text-warning">1개</div></div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="alert alert-warning">
+      <i data-lucide="circle-alert"></i>
+      <div class="alert-title">확인해 주세요</div>
+      <div class="alert-desc">
+        <ul class="mt-1 list-disc space-y-1 pl-4">
+          <li>원인을 단정하는 표현이 있습니다: "… 청년층 유입 영향으로 …". 내려받은 뒤 확인해 주세요.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="alert">
+      <i data-lucide="clock"></i>
+      <div class="alert-title">파일은 서버에 1시간 동안 보관합니다</div>
+      <div class="alert-desc">시간이 지나면 받을 수 없습니다. 이 화면의 입력으로 다시 만들어 주세요.</div>
+    </div>
+  </div>
+</main>
+
+<footer class="border-t py-6 text-xs text-muted-foreground"><div class="mx-auto max-w-6xl px-4 sm:px-8">시안 · 모든 숫자와 문구는 가짜 데이터입니다.</div></footer>
+
+<!-- 시안 전용: 상태 전환 막대 (실제 화면에는 없음) -->
+<div class="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-full bg-mock p-1.5 shadow-lg">
+  <span class="whitespace-nowrap py-1.5 pr-2 pl-3 text-xs text-muted-foreground">시안 상태</span>
+  <button data-s="input" class="mock-btn">입력</button>
+  <button data-s="run" class="mock-btn">진행</button>
+  <button data-s="stopped" class="mock-btn">중단됨</button>
+  <button data-s="err" class="mock-btn">오류</button>
+  <button data-s="done" class="mock-btn">완료</button>
+</div>
+<style type="text/tailwindcss">
+  .mock-btn { @apply whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] text-mock-foreground cursor-pointer; }
+  .mock-btn.on { @apply bg-background text-foreground font-semibold; }
+</style>
+
+<script>
+lucide.createIcons();
+const btns = [...document.querySelectorAll(".mock-btn")];
+const views = [...document.querySelectorAll("[data-view]")];
+const onlys = [...document.querySelectorAll("[data-only]")];
+function show(s) {
+  views.forEach(v => v.classList.toggle("show", v.dataset.view.split(" ").includes(s)));
+  onlys.forEach(o => o.classList.toggle("show", o.dataset.only.split(" ").includes(s)));
+  btns.forEach(b => b.classList.toggle("on", b.dataset.s === s));
+  scrollTo(0, 0);
+  history.replaceState(null, "", "#" + s);
+}
+btns.forEach(b => b.addEventListener("click", () => show(b.dataset.s)));
+show(location.hash.slice(1) || "input");
+</script>
+</body>
+</html>
