@@ -20,7 +20,7 @@ const TIMEOUT_MS = 60_000;
 
 // 제공사 오류 메시지에 키 일부가 섞여 나올 수 있어 가린다 (AGENTS.md 7장: 키를 로그에 남기지 않는다)
 function redactKeys(message: string): string {
-  return message.replace(/\b(sk-[\w-]{4,}|AIza[\w-]{10,})/g, "[가림]");
+  return message.replace(/\bsk-[\w-]{4,}/g, "[가림]");
 }
 
 async function main() {
