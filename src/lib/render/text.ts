@@ -27,16 +27,25 @@ export function estimateLines(text: string, sizePt: number, boxW: number): numbe
     .reduce((sum, line) => sum + Math.max(1, Math.ceil(estimateWidth(line, sizePt) / boxW)), 0);
 }
 
+// 한 단계 줄여도 넘치는 글을 알릴 곳. renderPptx가 슬라이드를 그리는 동안(동기 구간)만 잠깐 설정한다
+let overflowSink: ((text: string) => void) | null = null;
+
+/** 한 단계 줄여도 넘치는 글을 받을 함수를 설정한다. renderPptx만 쓴다 */
+export function setOverflowSink(sink: ((text: string) => void) | null): void {
+  overflowSink = sink;
+}
+
 /**
  * 설계서 10장: 글자가 박스를 넘치면 렌더링에서는 글자 크기만 한 단계 줄인다.
- * 글자 수 제한은 검증(⑥)에서 확인하므로 여기서는 한 단계만 줄인다.
+ * 글자 수 제한은 검증(⑥)에서 확인하므로 여기서는 한 단계만 줄이고, 그래도 넘치면 알린다.
  */
 export function fitSize(texts: string | string[], sizePt: number, boxW: number, maxLines: number): number {
-  const lines = (Array.isArray(texts) ? texts : [texts]).reduce(
-    (sum, t) => sum + estimateLines(t, sizePt, boxW),
-    0,
-  );
-  return lines > maxLines ? Math.round(sizePt * 0.85 * 4) / 4 : sizePt;
+  const list = Array.isArray(texts) ? texts : [texts];
+  const linesAt = (size: number) => list.reduce((sum, t) => sum + estimateLines(t, size, boxW), 0);
+  if (linesAt(sizePt) <= maxLines) return sizePt;
+  const smaller = Math.round(sizePt * 0.85 * 4) / 4;
+  if (overflowSink && linesAt(smaller) > maxLines) for (const t of list) overflowSink(t);
+  return smaller;
 }
 
 // 숫자 덩어리: 부호, 통화 기호, 자릿수 쉼표, 소수점, 단위 기호까지 한 덩어리로 본다

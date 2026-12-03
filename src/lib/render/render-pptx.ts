@@ -14,11 +14,14 @@ import { renderMetrics } from "./slides/metrics";
 import { renderSummary } from "./slides/summary";
 import { renderTable } from "./slides/table";
 import { renderToc } from "./slides/toc";
+import { setOverflowSink } from "./text";
 import { FONTS } from "./theme";
 
 export interface RenderOptions {
   /** 표지 배경 이미지가 있는 폴더. 기본은 프로젝트의 assets/ */
   assetsDir?: string;
+  /** 글자 크기를 한 단계 줄여도 박스를 넘치는 글을 받는다. 검증(⑥)이 글자 폭을 볼 때 쓴다 (설계서 10장) */
+  onOverflow?: (text: string) => void;
 }
 
 /**
@@ -36,6 +39,25 @@ export async function renderPptx(rawInput: unknown, options: RenderOptions = {})
   pptx.theme = { headFontFace: FONTS.body, bodyFontFace: FONTS.body };
 
   const total = input.plan.slides.length;
+  // 슬라이드를 그리는 부분은 await 없이 끝나는 동기 구간이라, 여기서만 설정하면 다른 요청과 섞이지 않는다
+  setOverflowSink(options.onOverflow ?? null);
+  try {
+    drawSlides(pptx, input, total, coverImagePath);
+  } finally {
+    setOverflowSink(null);
+  }
+
+  const output = await pptx.write({ outputType: "nodebuffer" });
+  if (!Buffer.isBuffer(output)) throw new Error("PPTX 파일을 만들지 못했습니다");
+
+  // 라이브러리 옵션으로 정할 수 없는 부분을 파일을 쓴 뒤에 고친다
+  const zip = await JSZip.loadAsync(output);
+  await fixChartXml(zip);
+  await applyHancomCompat(zip);
+  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+}
+
+function drawSlides(pptx: PptxGenJS, input: RenderInput, total: number, coverImagePath: string): void {
   input.plan.slides.forEach((data, i) => {
     const slide = pptx.addSlide();
     const ctx: RenderContext = { input, page: i + 1, total };
@@ -65,13 +87,4 @@ export async function renderPptx(rawInput: unknown, options: RenderOptions = {})
     // 설계서 6.2: 발표자 노트는 표지를 포함한 모든 슬라이드에 넣는다
     slide.addNotes(data.notes);
   });
-
-  const output = await pptx.write({ outputType: "nodebuffer" });
-  if (!Buffer.isBuffer(output)) throw new Error("PPTX 파일을 만들지 못했습니다");
-
-  // 라이브러리 옵션으로 정할 수 없는 부분을 파일을 쓴 뒤에 고친다
-  const zip = await JSZip.loadAsync(output);
-  await fixChartXml(zip);
-  await applyHancomCompat(zip);
-  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }
