@@ -13,7 +13,8 @@
     "structure:example": "tsx scripts/structure-example.ts",
     "selection:example": "tsx scripts/selection-example.ts",
     "facts:example": "tsx scripts/facts-example.ts",
-    "fill:example": "tsx scripts/fill-example.ts"
+    "fill:example": "tsx scripts/fill-example.ts",
+    "generate:example": "tsx scripts/generate-example.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
