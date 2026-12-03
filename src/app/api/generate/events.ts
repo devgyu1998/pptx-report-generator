@@ -103,7 +103,7 @@ export function toBundlePreviews(selection: Selection, totalChecks: TotalCheck[]
     return {
       id: bundle.id,
       purpose: bundle.purpose,
-      reason: bundle.reason,
+      reason: table ? hideRowIds(bundle.reason, table) : bundle.reason,
       items: bundle.items,
       periods: bundle.periods,
       rowCount: bundle.rows.length,
@@ -112,6 +112,19 @@ export function toBundlePreviews(selection: Selection, totalChecks: TotalCheck[]
       totalCheck: check?.status ?? null,
       totalCheckNote: check?.note ?? null,
     };
+  });
+}
+
+/**
+ * 고른 이유에 적힌 줄 id(예: "전국(r1)", "소계(t1.r28)")를 괄호째 지운다. 줄 id는 화면을 보는 사람에게 뜻이 없다.
+ * 그 표에 실제로 있는 id가 괄호 안에 혼자 있을 때만 지워서 다른 괄호 글은 건드리지 않는다
+ */
+function hideRowIds(reason: string, table: TidyTable): string {
+  const rowIds = new Set(table.rows.map((r) => r.id));
+  const prefix = `${table.id}.`;
+  return reason.replace(/\s*\(\s*([\w.-]+)\s*\)/g, (whole, inner: string) => {
+    const id = inner.startsWith(prefix) ? inner.slice(prefix.length) : inner;
+    return rowIds.has(id) ? "" : whole;
   });
 }
 

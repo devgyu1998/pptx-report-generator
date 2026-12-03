@@ -24,6 +24,39 @@ export interface FrameOptions {
   titleSize?: number;
 }
 
+const UNIT_IN_PARENS = /\(\s*단위\s*[:：][^)]*\)/g;
+// 앞에 다른 글자가 붙은 "집계단위:" 같은 말은 단위 표기가 아니다
+const UNIT_LABEL = String.raw`(?<![\p{L}\p{N}])단위\s*[:：]\s*`;
+// 데이터 단위와 다른 단위 표기는 다음 구분 기호까지를 단위로 보고, 뒤의 기간·설명은 남긴다
+const UNIT_BARE = new RegExp(`${UNIT_LABEL}[^,·|/()]*`, "gu");
+const REPEATED_SEPARATORS = /\s*([,·|/])(?:\s*[,·|/])+\s*/g;
+// 앞쪽의 "-"는 숫자 앞이면 음수 부호(예: "-5~0°C")라 남긴다. 끝의 "-"는 부호일 수 없으므로 지운다
+const EDGE_SEPARATORS = /^(?:[\s,·|/:]|-(?![\d.]))+|[\s,·|/:-]+$/g;
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 데이터 슬라이드(차트·표) 부제에 데이터 묶음 단위를 정확히 한 번 붙인다 (설계서 6.2).
+ * 구성안 부제에 단위가 이미 적혀 있으면 두 번 나오거나 다른 단위가 남으므로, 괄호가 있든 없든 지우고 다시 붙인다.
+ * 단위를 넘기지 않는 슬라이드(요약·목차·버블 차트 등)는 부제를 그대로 둔다
+ */
+export function subtitleWithUnit(subtitle: string, unit: string | undefined): string {
+  if (!unit) return subtitle;
+  // 데이터 단위가 그대로 적힌 표기를 먼저 통째로 지운다. 단위 안의 "/"(예: 원/달러)에서 잘리지 않게 하려는 것
+  const exactUnit = new RegExp(`${UNIT_LABEL}${escapeRegExp(unit)}(?![\\p{L}\\p{N}])`, "gu");
+  const rest = subtitle
+    .replace(UNIT_IN_PARENS, " ")
+    .replace(exactUnit, " ")
+    .replace(UNIT_BARE, " ")
+    .replace(/\s{2,}/g, " ")
+    // 가운데 단위를 지우면 "명목 GDP · · 시장환율"처럼 구분 기호가 겹친다
+    .replace(REPEATED_SEPARATORS, " $1 ")
+    .replace(EDGE_SEPARATORS, "");
+  return rest ? `${rest} (단위: ${unit})` : `단위: ${unit}`;
+}
+
 /** 표지를 뺀 슬라이드의 공통 틀 (설계서 7.5) */
 export function addFrame(slide: PptxGenJS.Slide, opts: FrameOptions) {
   slide.background = { color: COLORS.background };
@@ -43,7 +76,7 @@ export function addFrame(slide: PptxGenJS.Slide, opts: FrameOptions) {
   const titleH = large ? 0.73 : title.h;
   slide.addText(titleRuns(opts.title, opts.highlight, titleSize), boxOptions(title.x, titleY, title.w, titleH));
 
-  const subtitleText = opts.unit ? `${opts.subtitle} (단위: ${opts.unit})` : opts.subtitle;
+  const subtitleText = subtitleWithUnit(opts.subtitle, opts.unit);
   const subtitleY = large ? 1.56 : subtitle.y;
   slide.addText(subtitleText, boxOptions(subtitle.x, subtitleY, subtitle.w, subtitle.h, {
     fontSize: fitSize(subtitleText, subtitle.size, subtitle.w, 1),
