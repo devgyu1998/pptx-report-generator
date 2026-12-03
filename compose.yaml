@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    image: pptx-report-generator
+    # 접속 주소: http://localhost:3100
+    # 3100을 이미 쓰고 있으면 .env에 APP_PORT=다른번호 를 적는다.
+    # (PORT는 컨테이너 안 서버 포트를 바꿔 버리므로 쓰지 않는다)
+    ports:
+      - "${APP_PORT:-3100}:3000"
+    # API 키(ANTHROPIC_API_KEY, OPENAI_API_KEY)는 .env에서 읽는다. 없어도 화면은 뜬다
+    env_file:
+      - path: .env
+        required: false
