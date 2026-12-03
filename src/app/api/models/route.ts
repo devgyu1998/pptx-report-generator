@@ -6,6 +6,6 @@ import { getAvailableModels, getDefaultModelId } from "@/lib/llm/models";
 export async function GET() {
   // 키는 실행 환경의 환경 변수로 정해지므로, 빌드 때 목록을 굳히지 않고 요청마다 읽는다
   await connection();
-  const models = getAvailableModels().map(({ id, label, tier }) => ({ id, label, tier }));
+  const models = getAvailableModels().map(({ id, label }) => ({ id, label }));
   return Response.json({ models, defaultModelId: getDefaultModelId(models) });
 }

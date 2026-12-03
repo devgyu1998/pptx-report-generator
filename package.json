@@ -18,7 +18,6 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
-    "@ai-sdk/google": "^4.0.129",
     "@ai-sdk/openai": "^4.0.126",
     "@base-ui/react": "^1.9.0",
     "ai": "^7.0.186",

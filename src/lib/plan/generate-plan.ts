@@ -19,7 +19,7 @@ const MAX_OUTPUT_TOKENS = 24_000;
 
 // Anthropic 구조화 출력은 스키마를 문법으로 컴파일하는데, 구성안 형식은 칸이 많아 "문법이 너무 크다"며 거절된다
 // (문자열 칸 80개만으로도 거절됨을 확인). 그래서 Anthropic에는 스키마를 지시문에 넣고 JSON 글로 받아 zod로 검사하고,
-// 형식이 틀리면 어느 칸이 틀렸는지 알려 재시도한다 (설계서 10장). OpenAI·Google은 구조화 출력을 그대로 쓴다
+// 형식이 틀리면 어느 칸이 틀렸는지 알려 재시도한다 (설계서 10장). OpenAI는 구조화 출력을 그대로 쓴다
 const JSON_TEXT_INSTRUCTIONS = [
   PLAN_INSTRUCTIONS,
   "## 답 형식",
