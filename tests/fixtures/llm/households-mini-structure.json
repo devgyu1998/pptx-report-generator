@@ -1,0 +1,74 @@
+{
+  "sheets": [
+    {
+      "file": "households-mini.csv",
+      "sheet": "households-mini.csv",
+      "kind": "data",
+      "layout": {
+        "headerRows": [
+          0,
+          1
+        ],
+        "dataStartRow": 2,
+        "dataEndRow": null,
+        "categories": [
+          {
+            "column": 0,
+            "name": "행정구역별(1)"
+          },
+          {
+            "column": 1,
+            "name": "행정구역별(2)"
+          },
+          {
+            "column": 2,
+            "name": "행정구역별(3)"
+          }
+        ],
+        "period": {
+          "where": "header",
+          "row": 0,
+          "column": null,
+          "frequency": "year"
+        },
+        "item": {
+          "where": "header",
+          "row": 1,
+          "onlyItem": null
+        },
+        "valueStartCol": 3,
+        "valueEndCol": 35,
+        "unitColumn": null,
+        "items": [
+          {
+            "label": "1인가구비율(A÷B×100) (%)",
+            "name": "1인가구비율",
+            "unit": "%",
+            "aggregation": "ratio",
+            "numerator": "1인가구",
+            "denominator": "일반가구",
+            "multiplier": 100
+          },
+          {
+            "label": "1인가구(A) (가구)",
+            "name": "1인가구",
+            "unit": "가구",
+            "aggregation": "additive",
+            "numerator": null,
+            "denominator": null,
+            "multiplier": null
+          },
+          {
+            "label": "일반가구(B) (가구)",
+            "name": "일반가구",
+            "unit": "가구",
+            "aggregation": "additive",
+            "numerator": null,
+            "denominator": null,
+            "multiplier": null
+          }
+        ]
+      }
+    }
+  ]
+}

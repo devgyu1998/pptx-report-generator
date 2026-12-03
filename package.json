@@ -6,16 +6,26 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsx --test \"tests/*.test.ts\"",
+    "test:e2e": "tsx --test \"tests/e2e/*.test.ts\"",
+    "render:example": "tsx scripts/render-example.ts",
+    "llm:check": "tsx scripts/check-llm.ts",
+    "read:example": "tsx scripts/read-example.ts",
+    "structure:example": "tsx scripts/structure-example.ts",
+    "selection:example": "tsx scripts/selection-example.ts",
+    "facts:example": "tsx scripts/facts-example.ts",
+    "fill:example": "tsx scripts/fill-example.ts",
+    "generate:example": "tsx scripts/generate-example.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
-    "@ai-sdk/google": "^4.0.129",
     "@ai-sdk/openai": "^4.0.126",
     "@base-ui/react": "^1.9.0",
     "ai": "^7.0.186",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
     "papaparse": "^5.7.1",
@@ -36,6 +46,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

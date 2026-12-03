@@ -1,0 +1,133 @@
+{
+  "report": {
+    "kind": "통계 브리핑",
+    "title": { "text": "1인 가구 비중 브리핑", "facts": [] },
+    "subtitle": { "text": "전국 추이와 세 시도 비교", "facts": [] }
+  },
+  "sections": [
+    { "id": "s1", "title": "전국 추이", "description": "2022~2024년 전국 비중" },
+    { "id": "s2", "title": "시도 비교", "description": "2024년 세 시도 비중" },
+    { "id": "s3", "title": "시사점", "description": "기획자를 위한 제안" }
+  ],
+  "slides": [
+    {
+      "type": "cover",
+      "section": "",
+      "header": null,
+      "notes": [{ "text": "전국과 세 시도의 1인 가구 비중을 정리했습니다.", "facts": [] }],
+      "cover": {
+        "keyNumbers": [
+          { "text": "2024년 전국 {fact:b1.f3}", "facts": ["b1.f3"] },
+          { "text": "2024년 서울특별시 {fact:b2.f1}", "facts": ["b2.f1"] }
+        ]
+      },
+      "summary": null,
+      "metrics": null,
+      "chart": null,
+      "table": null,
+      "insight": null
+    },
+    {
+      "type": "summary",
+      "section": "",
+      "header": { "title": { "text": "서울특별시 비중 {fact:b2.f1}", "facts": ["b2.f1"] }, "highlight": "{fact:b2.f1}", "subtitle": "핵심 요약" },
+      "notes": [{ "text": "핵심 수치를 먼저 봅니다.", "facts": [] }],
+      "cover": null,
+      "summary": {
+        "heading": { "text": "2024년 전국 비중은 {fact:b1.f3}입니다", "facts": ["b1.f3"] },
+        "metrics": [
+          { "value": { "text": "{fact:b1.f3}", "facts": ["b1.f3"] }, "caption": "2024년 전국 비중" },
+          { "value": { "text": "{fact:b1.f4:signed}", "facts": ["b1.f4"] }, "caption": "2022~2024년 변화" },
+          { "value": { "text": "{fact:b2.f1}", "facts": ["b2.f1"] }, "caption": "2024년 서울특별시" }
+        ],
+        "intro": [{ "text": "전국 추이와 세 시도 비교를 차례로 봅니다.", "facts": [] }]
+      },
+      "metrics": null,
+      "chart": null,
+      "table": null,
+      "insight": null
+    },
+    {
+      "type": "toc",
+      "section": "",
+      "header": { "title": { "text": "목차", "facts": [] }, "highlight": "", "subtitle": "보고서 구성" },
+      "notes": [{ "text": "보고서는 세 부분으로 나뉩니다.", "facts": [] }],
+      "cover": null,
+      "summary": null,
+      "metrics": null,
+      "chart": null,
+      "table": null,
+      "insight": null
+    },
+    {
+      "type": "chart",
+      "section": "s1",
+      "header": { "title": { "text": "전국 비중 {fact:b1.f4} 상승", "facts": ["b1.f4"] }, "highlight": "", "subtitle": "전국 일반가구 중 1인 가구 비중" },
+      "notes": [{ "text": "전국 연도별 추이를 설명합니다.", "facts": [] }],
+      "cover": null,
+      "summary": null,
+      "metrics": null,
+      "chart": {
+        "layout": "right",
+        "spec": { "kind": "line", "bundle": "b1", "item": "1인가구비율", "bubbleItems": [], "highlightRow": "" },
+        "commentary": {
+          "label": "전국 추이",
+          "value": { "text": "{fact:b1.f3}", "facts": ["b1.f3"] },
+          "heading": { "text": "2022년 {fact:b1.f1}에서 2024년 {fact:b1.f3}로", "facts": ["b1.f1", "b1.f3"] },
+          "body": [{ "text": "추세는 {fact:b1.f10}입니다.", "facts": ["b1.f10"] }]
+        },
+        "keyMessage": null,
+        "donut": null
+      },
+      "table": null,
+      "insight": null
+    },
+    {
+      "type": "chart",
+      "section": "s2",
+      "header": { "title": { "text": "서울특별시 {fact:b2.f4}", "facts": ["b2.f4"] }, "highlight": "", "subtitle": "2024년 시도별 1인 가구 비중" },
+      "notes": [{ "text": "세 시도를 비교합니다.", "facts": [] }],
+      "cover": null,
+      "summary": null,
+      "metrics": null,
+      "chart": {
+        "layout": "full",
+        "spec": { "kind": "column", "bundle": "b2", "item": "1인가구비율", "bubbleItems": [], "highlightRow": "r2" },
+        "commentary": null,
+        "keyMessage": { "text": "서울특별시 {fact:b2.f7}, 부산광역시 {fact:b2.f2}, 대구광역시 {fact:b2.f3} 순입니다.", "facts": ["b2.f7", "b2.f2", "b2.f3"] },
+        "donut": null
+      },
+      "table": null,
+      "insight": null
+    },
+    {
+      "type": "insight",
+      "section": "s3",
+      "header": { "title": { "text": "시사점", "facts": [] }, "highlight": "", "subtitle": "지역 생활서비스 기획자를 위한 제안" },
+      "notes": [{ "text": "관찰과 제안을 함께 봅니다.", "facts": [] }],
+      "cover": null,
+      "summary": null,
+      "metrics": null,
+      "chart": null,
+      "table": null,
+      "insight": {
+        "items": [
+          {
+            "observation": { "text": "서울특별시 비중이 {fact:b2.f1}으로 가장 높습니다.", "facts": ["b2.f1"] },
+            "proposal": { "text": "1인 가구용 생활서비스를 서울특별시부터 시험 운영합니다.", "facts": [] }
+          }
+        ]
+      }
+    }
+  ],
+  "rowLabels": [
+    { "bundle": "b1", "row": "r1", "label": "전국" },
+    { "bundle": "b2", "row": "r2", "label": "서울특별시" },
+    { "bundle": "b2", "row": "r7", "label": "부산광역시" },
+    { "bundle": "b2", "row": "r8", "label": "대구광역시" }
+  ],
+  "answers": [
+    { "question": "2022~2024년 한국의 1인 가구 비중은 어떻게 변했나요?", "slide": 4, "facts": ["b1.f4"] },
+    { "question": "2024년 서울·부산·대구 중 1인 가구 비중이 가장 높은 곳은 어디인가요?", "slide": 5, "facts": ["b2.f4"] }
+  ]
+}
