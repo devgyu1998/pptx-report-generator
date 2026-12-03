@@ -18,6 +18,67 @@ const MAX_DISPLAY_DECIMALS = 4;
 const MAX_COLUMN_CATEGORIES = 10;
 const ZERO_LOOKING_NOTE = "표시 자릿수로 인해 일부 값이 0으로 보일 수 있음";
 
+// ── 조사 맞추기 ──
+// 구성안 LLM은 값을 모른 채 {fact:id} 뒤에 조사를 붙인다 (예: "{fact}으로" → "29,380,991.0백만달러으로").
+// 값의 끝소리는 코드가 알므로 조사를 코드가 맞춘다. 조사인지 확실할 때(조사 뒤가 글 끝·띄어쓰기·문장부호)만 고쳐서
+// "{fact}이상"처럼 조사가 아닌 글자는 그대로 둔다.
+
+type FinalSound = "none" | "rieul" | "other";
+
+// 숫자를 읽은 소리의 받침: 0 영·3 삼·6 육은 받침, 1 일·7 칠·8 팔은 ㄹ받침, 나머지는 받침 없음.
+// 0으로 끝나는 큰 수(십·백·천·만)도 모두 받침이 있어 0과 같다
+const DIGIT_SOUND: Record<string, FinalSound> = {
+  "0": "other", "1": "rieul", "2": "none", "3": "other", "4": "none",
+  "5": "none", "6": "other", "7": "rieul", "8": "rieul", "9": "none",
+};
+// 기호 단위는 읽는 말로 본다: % 퍼센트, %p 포인트
+const SYMBOL_SOUND: Record<string, FinalSound> = { "%": "none", p: "none" };
+
+/** 값 끝 글자의 받침. 읽는 법을 정할 수 없으면(영문 단위 등) null */
+function finalSound(value: string): FinalSound | null {
+  const lastChar = value.trimEnd().slice(-1);
+  if (!lastChar) return null;
+  const code = lastChar.charCodeAt(0) - 0xac00;
+  if (code >= 0 && code < 11172) {
+    const jong = code % 28;
+    return jong === 0 ? "none" : jong === 8 ? "rieul" : "other";
+  }
+  if (lastChar in DIGIT_SOUND) return DIGIT_SOUND[lastChar];
+  if (lastChar === "p" && !value.trimEnd().endsWith("%p")) return null;
+  return SYMBOL_SOUND[lastChar] ?? null;
+}
+
+// 조사 뒤가 글 끝, 띄어쓰기, 문장부호일 때만 조사로 본다
+const PARTICLE_END = String.raw`(?=$|[\s\p{P}])`;
+const RO_PARTICLE = new RegExp(String.raw`^(으로|로)(는|도)?${PARTICLE_END}`, "u");
+const PAIR_PARTICLE = new RegExp(String.raw`^(은|는|이|가|을|를|과|와)${PARTICLE_END}`, "u");
+const PAIRS: Record<string, [withFinal: string, withoutFinal: string]> = {
+  은: ["은", "는"], 는: ["은", "는"],
+  이: ["이", "가"], 가: ["이", "가"],
+  을: ["을", "를"], 를: ["을", "를"],
+  과: ["과", "와"], 와: ["과", "와"],
+};
+
+/**
+ * 값 바로 뒤의 글(after)이 조사로 시작하면 값의 끝소리에 맞게 고친다. 조사가 아니거나 읽는 법을 모르면 그대로 둔다.
+ * 예: ("29,380,991.0백만달러", "으로 늘었다") → "로 늘었다", ("36.1%", "이상") → "이상"
+ */
+export function fixParticle(value: string, after: string): string {
+  const sound = finalSound(value);
+  if (sound === null) return after;
+  const ro = RO_PARTICLE.exec(after);
+  if (ro) {
+    const particle = sound === "other" ? "으로" : "로";
+    return particle + (ro[2] ?? "") + after.slice(ro[0].length);
+  }
+  const pair = PAIR_PARTICLE.exec(after);
+  if (pair) {
+    const [withFinal, withoutFinal] = PAIRS[pair[1]];
+    return (sound === "none" ? withoutFinal : withFinal) + after.slice(pair[0].length);
+  }
+  return after;
+}
+
 /** 채운 글 하나. 최종 문장 검사(⑥-2)가 숫자 규칙과 글자 폭을 볼 때 쓴다 */
 export interface FilledText {
   /** 어느 칸인지 (예: "4번째 슬라이드 제목") */
@@ -124,9 +185,16 @@ class Filler {
     const spans: FilledText["spans"] = [];
     let text = "";
     let last = 0;
+    // 바로 앞에 넣은 값. 그 뒤에 오는 조사를 값의 끝소리에 맞춘다.
+    // 조사를 고친 뒤에 다음 값의 자리를 재므로 글자 수가 바뀌어도 spans는 맞다
+    let previous: string | null = null;
+    const append = (between: string) => {
+      text += previous === null ? between : fixParticle(previous, between);
+    };
     for (const match of raw.matchAll(FACT_PATTERN)) {
       const [whole, id, signed] = match;
-      text += raw.slice(last, match.index);
+      append(raw.slice(last, match.index));
+      previous = null;
       last = match.index + whole.length;
       const fact = this.facts.get(id);
       if (!fact) {
@@ -141,8 +209,9 @@ class Filler {
       const value = signed ? fact.display.signed : context === "notes" ? fact.display.notes : fact.display.slide;
       spans.push({ start: text.length, end: text.length + value.length, fact: id });
       text += value;
+      previous = value;
     }
-    text += raw.slice(last);
+    append(raw.slice(last));
     this.texts.push({ where, context, text, facts, spans });
     return text;
   }

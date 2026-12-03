@@ -41,7 +41,7 @@ export const SELECTION_INSTRUCTIONS = `당신은 보고서에 쓸 데이터를 �
 - totalRow: coverage가 all이면, 고른 줄들을 모두 합친 범위의 줄(예: 17개 시도를 고르면 전국)이 표에 있을 때 반드시 그 줄 id를 적습니다. subset이거나 줄이 하나면 null.
   합계 줄은 비교 대상이 아니라 확인용이므로 rows에 넣지 않습니다. 코드가 고른 줄의 합과 합계 줄을 맞춰 보고, 빠지거나 겹친 줄을 찾습니다.
 - totalMissingReason: coverage가 all인데 표에 그런 합계 줄이 없어 totalRow를 null로 두면 그 이유. 그 밖에는 null.
-- reason: 이 줄들을 고른 이유.
+- reason: 이 줄들을 고른 이유. 화면에 그대로 보이므로 줄 id(r5 등) 대신 줄 이름으로 씁니다.
 
 ## 추가 계산 (extraCalculations)
 주제에 답하려면 표에 없는 값이 필요할 때만 적습니다. 계산은 코드가 합니다.
