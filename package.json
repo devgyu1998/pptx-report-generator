@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test \"tests/*.test.ts\"",
+    "test:e2e": "tsx --test \"tests/e2e/*.test.ts\"",
     "render:example": "tsx scripts/render-example.ts",
     "llm:check": "tsx scripts/check-llm.ts",
     "read:example": "tsx scripts/read-example.ts",

@@ -1,0 +1,55 @@
+{
+  "checklist": {
+    "periods": [
+      { "bundle": "b1", "periods": ["2022", "2023", "2024"], "text": "2022~2024년" },
+      { "bundle": "b2", "periods": ["2024"], "text": "2024년" }
+    ],
+    "items": [
+      { "bundle": "b1", "items": ["1인가구비율"], "text": "1인 가구 비중" },
+      { "bundle": "b2", "items": ["1인가구비율"], "text": "1인 가구 비중" }
+    ],
+    "scopes": [
+      { "bundle": "b1", "text": "한국" },
+      { "bundle": "b2", "text": "서울·부산·대구" }
+    ],
+    "counts": [{ "bundle": "b2", "count": 3, "text": "서울·부산·대구" }],
+    "charts": [
+      { "bundle": "b1", "kind": null, "text": "전국 연도별 추이를 차트로" },
+      { "bundle": "b2", "kind": null, "text": "세 시도 비교를 차트로" }
+    ],
+    "questions": [
+      "2022~2024년 한국의 1인 가구 비중은 어떻게 변했나요?",
+      "2024년 서울·부산·대구 중 1인 가구 비중이 가장 높은 곳은 어디인가요?"
+    ],
+    "insightCount": 1,
+    "slideCount": 6
+  },
+  "bundles": [
+    {
+      "id": "b1",
+      "purpose": "전국 연도별 추이",
+      "table": "t1",
+      "rows": ["r1"],
+      "items": ["1인가구비율"],
+      "periods": ["2022", "2023", "2024"],
+      "coverage": null,
+      "totalRow": null,
+      "totalMissingReason": null,
+      "reason": "전국 소계 줄"
+    },
+    {
+      "id": "b2",
+      "purpose": "2024년 세 시도 비교",
+      "table": "t1",
+      "rows": ["r2", "r7", "r8"],
+      "items": ["1인가구비율"],
+      "periods": ["2024"],
+      "coverage": "subset",
+      "totalRow": null,
+      "totalMissingReason": null,
+      "reason": "주제가 이름을 든 세 시도의 소계 줄"
+    }
+  ],
+  "extraCalculations": [],
+  "unavailable": null
+}
