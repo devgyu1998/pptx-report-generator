@@ -11,7 +11,8 @@
     "llm:check": "tsx scripts/check-llm.ts",
     "read:example": "tsx scripts/read-example.ts",
     "structure:example": "tsx scripts/structure-example.ts",
-    "selection:example": "tsx scripts/selection-example.ts"
+    "selection:example": "tsx scripts/selection-example.ts",
+    "facts:example": "tsx scripts/facts-example.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
